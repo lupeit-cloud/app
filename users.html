@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Usuários - LUPE IT</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="p-4">
+
+<h4>Administração de Usuários</h4>
+<button class="btn btn-secondary mb-3" onclick="window.location='dashboard.html'">Voltar</button>
+
+<div class="card p-3 mb-3">
+  <h6>Novo Usuário</h6>
+  <div class="row">
+    <div class="col-md-4">
+      <input type="text" id="newUserId" class="form-control" placeholder="usuario">
+    </div>
+    <div class="col-md-4">
+      <select id="newRole" class="form-select">
+        <option value="consultor">Consultor</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+    <div class="col-md-4">
+      <button class="btn btn-success" onclick="addUser()">Cadastrar</button>
+    </div>
+  </div>
+</div>
+
+<table class="table table-bordered">
+<thead>
+<tr>
+<th>Email</th>
+<th>Perfil</th>
+<th>Ações</th>
+</tr>
+</thead>
+<tbody id="usersTable"></tbody>
+</table>
+
+<script>
+const user = JSON.parse(localStorage.getItem("loggedUser"));
+if(!user || user.role !== "admin"){
+  alert("Acesso negado");
+  window.location.href="dashboard.html";
+}
+
+function loadUsers(){
+  const users = JSON.parse(localStorage.getItem("users"));
+  const tbody = document.getElementById("usersTable");
+  tbody.innerHTML="";
+
+  users.forEach((u,i)=>{
+    tbody.innerHTML += `
+      <tr>
+        <td>${u.email}</td>
+        <td>${u.role}</td>
+        <td>
+          <button class="btn btn-warning btn-sm" onclick="resetPassword(${i})">Reset Senha</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteUser(${i})">Excluir</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+function addUser(){
+  const id = document.getElementById("newUserId").value;
+  const role = document.getElementById("newRole").value;
+
+  if(!id) return alert("Informe o usuário");
+
+  const users = JSON.parse(localStorage.getItem("users"));
+  users.push({
+    email: id+"@lupeit.com",
+    password:"123456",
+    role:role,
+    firstLogin:true
+  });
+
+  localStorage.setItem("users", JSON.stringify(users));
+  loadUsers();
+}
+
+function resetPassword(index){
+  const users = JSON.parse(localStorage.getItem("users"));
+  users[index].password="123456";
+  users[index].firstLogin=true;
+  localStorage.setItem("users", JSON.stringify(users));
+  alert("Senha resetada para 123456");
+}
+
+function deleteUser(index){
+  const users = JSON.parse(localStorage.getItem("users"));
+  users.splice(index,1);
+  localStorage.setItem("users", JSON.stringify(users));
+  loadUsers();
+}
+
+loadUsers();
+</script>
+</body>
+</html>
